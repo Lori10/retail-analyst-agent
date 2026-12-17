@@ -67,7 +67,8 @@ They overlap on purpose: each one catches what the one before it can miss.
 
 - `.github/workflows/ci.yml` runs `scripts/check.sh` (the same gates as `/devflow:verify`:
   ruff, offline pytest with a pgvector Postgres service, `openspec validate --all --strict`,
-  weakened-test scan) on every PR and on pushes to `main`. A branch without a PR gets no CI.
+  weakened-test scan) on every PR and on pushes to `main`, after a gitleaks secret scan of the
+  new commits (`gitleaks/gitleaks-action`; a finding fails the job). A branch without a PR gets no CI.
   It makes no live GCP/Gemini calls. A possibly weakened test doesn't fail the job (it's a
   judgment call); it shows up as a warning on the PR. uv downloads are cached.
 - `main` is protected by a GitHub ruleset: changes land only through a PR whose `checks` job is
