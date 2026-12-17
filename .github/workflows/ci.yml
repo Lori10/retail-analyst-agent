@@ -54,7 +54,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: "false"
-      # Same gates as /devflow:verify locally: ruff, offline pytest, openspec validate, weakened-test
-      # scan (the secrets scan is the step above). The OpenSpec pin comes from .claude/devflow.env.
+      # Same gates as /devflow:verify locally: ruff, offline pytest, openspec validate, gitleaks on the
+      # branch's commits (on PATH from the step above), weakened-test scan. The OpenSpec pin comes
+      # from .claude/devflow.env.
       # Live tests and eval are never run in CI.
       - run: scripts/check.sh
