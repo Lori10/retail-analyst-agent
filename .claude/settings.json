@@ -1,5 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "lori10-devflow": {
+      "source": { "source": "github", "repo": "Lori10/claude-devflow" }
+    }
+  },
+  "enabledPlugins": {
+    "devflow@lori10-devflow": true
+  },
   "permissions": {
     "allow": [
       "Bash(uv run pytest:*)",
@@ -12,7 +20,7 @@
       "Bash(npx @fission-ai/openspec@1.14.1 show:*)",
       "Bash(npx @fission-ai/openspec@1.14.1 validate:*)",
       "Bash(npx @fission-ai/openspec@1.14.1 status:*)",
-      "Bash(.claude/skills/verify/check.sh:*)",
+      "Bash(scripts/check.sh:*)",
       "mcp__retail-analyst__get_schema",
       "mcp__retail-analyst__list_reports",
       "mcp__retail-analyst__run_query",
