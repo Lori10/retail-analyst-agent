@@ -45,6 +45,7 @@ jobs:
           node-version: "20"
       - run: uv sync --frozen
       - run: git branch -f main origin/main 2>/dev/null || true
-      # Same gates as /verify locally: ruff, offline pytest, openspec validate, weakened-test scan.
+      # Same gates as /devflow:verify locally: ruff, offline pytest, openspec validate, gitleaks if
+      # installed, weakened-test scan. The OpenSpec pin comes from .claude/devflow.env.
       # Live tests and eval are never run in CI.
-      - run: .claude/skills/verify/check.sh
+      - run: scripts/check.sh

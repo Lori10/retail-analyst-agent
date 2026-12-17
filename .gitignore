@@ -11,3 +11,6 @@ trace.jsonl
 eval_results.json
 CLAUDE.local.md
 .claude/settings.local.json
+
+# devflow plugin: local log of every hook deny/ask
+.claude/gate-events.jsonl

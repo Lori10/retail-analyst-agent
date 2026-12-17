@@ -1,5 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "lori10-devflow": {
+      "source": { "source": "github", "repo": "Lori10/claude-devflow" }
+    }
+  },
+  "enabledPlugins": {
+    "devflow@lori10-devflow": true
+  },
   "permissions": {
     "allow": [
       "Bash(uv run pytest:*)",
@@ -12,7 +20,7 @@
       "Bash(npx @fission-ai/openspec@1.14.1 show:*)",
       "Bash(npx @fission-ai/openspec@1.14.1 validate:*)",
       "Bash(npx @fission-ai/openspec@1.14.1 status:*)",
-      "Bash(.claude/skills/verify/check.sh:*)",
+      "Bash(scripts/check.sh:*)",
       "mcp__retail-analyst__get_schema",
       "mcp__retail-analyst__list_reports",
       "mcp__retail-analyst__run_query",
@@ -29,46 +37,6 @@
       "Bash(bq rm:*)",
       "Bash(git push --force:*)",
       "Bash(git push -f:*)"
-    ]
-  },
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard_git.sh" },
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pin_openspec.sh" }
-        ]
-      },
-      {
-        "matcher": "Bash|Edit|Write",
-        "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard_deps.sh" }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint_py.sh" }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop_tests.sh", "timeout": 320 }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "matcher": "compact",
-        "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session_context.sh" }
-        ]
-      }
     ]
   }
 }

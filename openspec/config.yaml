@@ -27,5 +27,5 @@ rules:
   tasks:
     - First task group writes failing tests for the spec scenarios
     - Never edit an existing test to make it pass unless the spec changed
-    - The last offline task group ends with a task to run `/verify` and confirm PASS
+    - The last offline task group ends with a task to run `/devflow:verify` and confirm PASS
     - Live/billed checks (integration tests, eval harness) are a separate final task, run manually
