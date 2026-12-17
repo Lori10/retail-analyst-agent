@@ -21,19 +21,21 @@ and MCP client (`mcp_client.py`, `AGENT_MCP_SERVERS`).
 - `src/provided/bq_runner.py` is a company example kept verbatim and unused. `BigQueryTool` owns its own `bigquery.Client`.
 
 ## Workflow
-- Spec before code: `/opsx:propose` → user approves the artifacts → `/opsx:apply` → `/verify` → `/opsx:archive` on the branch → `/land-branch`. Don't write source until the artifacts are approved.
-- Tests first: write failing tests from the change's spec scenarios, then implement. Never weaken an existing test unless its spec changed (`/verify` scans for this).
+- Spec before code: `/opsx:propose` → user approves the artifacts → `/opsx:apply` → `/devflow:verify` → `/opsx:archive` on the branch → `/devflow:land-branch`. Don't write source until the artifacts are approved.
+- Tests first: write failing tests from the change's spec scenarios, then implement. Never weaken an existing test unless its spec changed (`/devflow:verify` scans for this). Here that also covers dropping a PII column from a PII test's expected-stripped set.
 - `uv run pytest` is offline only and needs `docker compose up -d postgres`. Live checks (`tests/integration`, `scripts/run_eval.py`) are billed; the user runs or approves them.
 - Lint: `uv run ruff check` (E9 + F only).
 
-## Enforced by hooks (`.claude/hooks/`, wired in `.claude/settings.json`)
-- `guard_git.sh`: no commit or push on `main`, no force-push, rebase, `--no-verify` or `gh pr merge --admin`; a push adding secret-looking files asks; every merge asks. Commits and feature-branch pushes run without asking (user decision, 2026-10-26).
-- `guard_deps.sh`: adding, removing or editing a dependency asks first.
-- `pin_openspec.sh`: a bare `openspec` is rewritten to `npx @fission-ai/openspec@1.14.1`.
-- `lint_py.sh` (after each edit) and `stop_tests.sh` (pytest before a turn ends).
+## Enforced by the devflow plugin ([Lori10/claude-devflow](https://github.com/Lori10/claude-devflow), enabled in `.claude/settings.json`, configured in `.claude/devflow.env`)
+- Install once per machine if Claude Code doesn't offer it: `claude plugin marketplace add Lori10/claude-devflow && claude plugin install devflow@lori10-devflow`. Without it no guard hook runs.
+- Git: no commit or push on `main`, no force-push, rebase, `--no-verify` or `gh pr merge --admin`. A push adding secret-looking files asks, and so do every merge and destructive git command (`reset --hard`, `clean`, `branch -D`, …). Commits and feature-branch pushes run without asking (user decision, 2026-10-26).
+- Dependencies: installing or upgrading one, or editing `pyproject.toml`/`uv.lock`, asks first. So does editing `.claude/settings*.json` or `.claude/devflow.env`.
+- A bare or unpinned `openspec` is rewritten to the pin in `devflow.env` (`npx --yes @fission-ai/openspec@1.14.1`).
+- ruff after each edit. Offline pytest before a turn that changed `src/`, `tests/` or `pyproject.toml` ends. Every deny/ask is logged to `.claude/gate-events.jsonl` (gitignored).
+- `scripts/check.sh` holds every offline gate; `/devflow:verify`, `/devflow:land-branch` and CI all run it.
 
 ## Git
-- Branch off up-to-date `main` (`feat/…`, `fix/…`, `chore/…`, `docs/…`). During `/opsx:apply`, make one commit per task group, the tests-first group included (it is red by design). After the first group that passes `/verify`, push and open a draft PR (`gh pr create --draft`, body links the change folder), then push after each later group. `main` is protected on GitHub (PR + green `checks` required, no bypass); land work with `/land-branch`. No rebase or squash unless asked.
+- Branch off up-to-date `main` (`feat/…`, `fix/…`, `chore/…`, `docs/…`). During `/opsx:apply`, make one commit per task group, the tests-first group included (it is red by design). After the first group that passes `/devflow:verify`, push and open a draft PR (`gh pr create --draft`, body links the change folder), then push after each later group. `main` is protected on GitHub (PR + green `checks` required, no bypass); land work with `/devflow:land-branch`. No rebase or squash unless asked.
 - No `Co-Authored-By: Claude` trailer on commits and no "Generated with Claude Code" line on PRs (user decision, 2026-10-13).
 
 ## Data
